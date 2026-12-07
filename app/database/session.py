@@ -1,13 +1,16 @@
 import os
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, orm, sessionmaker
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker 
 
-load_dotenv()
+from app.core.config import settings
 
-db_url = os.getenv("DB_URL")
+engine = create_engine(settings.DB_URL, echo=True, future=True)
+sessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
 
-if not db_url:
-    print("DB_URL not found in environment variables.")
-
-engine = create_engine(db_url, echo=True, future=True)
-session = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
+def get_db():
+    db = sessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
